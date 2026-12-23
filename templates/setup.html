@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Hisab Khata setup</title><link rel="stylesheet" href="assets/app.css"></head>
+<body><main class="auth"><div class="auth-card">
+<h1>Hisab Khata setup</h1>
+{% if mode == 'missing' %}
+  <p class="alert">These environment variables are not set yet: <b>{{ missing|join(', ') }}</b></p>
+  <p>In Vercel open your project, then Settings, then Environment Variables. Add them and redeploy.</p>
+{% elif mode == 'created' %}
+  <p>Setup is complete. Your account is ready.</p>
+  <a class="btn primary" href="/">Log in</a>
+{% elif mode == 'reset_done' %}
+  <p>The password has been changed. Now remove the <b>RESET_PASSWORD</b> variable in Vercel and redeploy.</p>
+  <a class="btn primary" href="/">Log in</a>
+{% elif mode == 'done' %}
+  <p>Setup was already done.</p>
+  <a class="btn primary" href="/">Log in</a>
+{% else %}
+  {% if error %}<p class="alert">{{ error }}</p>{% endif %}
+  <form method="post" class="form">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Setup key (the SETUP_KEY you added in Vercel)<input name="setup_key" type="password" required autocomplete="off"></label>
+    {% if mode == 'reset' %}
+    <h2>Reset your password</h2>
+    <label>Email<input name="email" type="email" required value="{{ form.get('email', '') }}"></label>
+    <label>New password (at least 8 characters)<input name="password" type="password" minlength="8" required autocomplete="new-password"></label>
+    <button class="btn primary">Change password</button>
+    {% else %}
+    <h2>Your login account</h2>
+    <label>Name<input name="name" required value="{{ form.get('name', '') }}"></label>
+    <label>Email<input name="email" type="email" required value="{{ form.get('email', '') }}"></label>
+    <label>Password (at least 8 characters)<input name="password" type="password" minlength="8" required autocomplete="new-password"></label>
+    <button class="btn primary">Install</button>
+    {% endif %}
+  </form>
+{% endif %}
+</div></main></body></html>
